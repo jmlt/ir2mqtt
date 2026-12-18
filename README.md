@@ -4,10 +4,12 @@ ir2mqtt publishes iRacing telemetry to an MQTT broker, so Home Assistant can use
 
 It runs on the Windows PC that runs the game, sits in the system tray and opens a settings window when you need it.
 
+![ir2mqtt next to iRacing](assets/screenshots/in-game.png)
+
 ## Install
 
 1. Have an MQTT broker. In Home Assistant, install the Mosquitto broker add-on and add the MQTT integration.
-2. Download `ir2mqtt-<version>-setup.exe` from the [latest release](https://github.com/jmlt/ir2mqtt/releases/latest) and run it. It needs Windows 10 or 11, 64-bit, and no administrator rights.
+2. Download `ir2mqtt-4.0.0-setup.exe` from the [latest release](https://github.com/jmlt/ir2mqtt/releases/latest) and run it. It needs Windows 10 or 11, 64-bit, and no administrator rights.
 3. In the First setup window enter the address and login of your broker, tick "Create the entities in Home Assistant from this app", choose Test connection, then Finish.
 4. Start iRacing. The entities appear in Home Assistant as one MQTT device named "iRacing Telemetry".
 
@@ -15,7 +17,13 @@ The entities, names and units are the same as in version 3.5.3, so existing auto
 
 The [wiki](https://github.com/jmlt/ir2mqtt/wiki) has the step-by-step guide, the settings reference and troubleshooting.
 
-![Status tab](assets/screenshots/status-light.png)
+The Home Assistant device while a session runs:
+
+![iRacing Telemetry device in Home Assistant](assets/screenshots/ha-device.png)
+
+The app window:
+
+![Status tab with live data](assets/screenshots/status-live.png)
 
 ![MQTT settings](assets/screenshots/settings-mqtt.png)
 
