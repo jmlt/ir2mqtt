@@ -1,196 +1,80 @@
-# iR2mqtt - Home Assistant
-![Release](https://img.shields.io/github/v/release/jmlt/ir2mqtt)
+# ir2mqtt
 
-iR2mqtt is a simple, lightweight, fast, and easy to use bridge application that connects iRacing telemetry data to MQTT, enabling integration with Home Assistant. It uses the open-source [`pyirsdk`](https://github.com/kutu/pyirsdk) library for telemetry reading and [`paho-mqtt`](https://github.com/eclipse/paho.mqtt.python) for MQTT communication.
+ir2mqtt publishes iRacing telemetry to an MQTT broker, so Home Assistant can use it for lights that follow the flags, dashboards and automations.
 
----
+It runs on the Windows PC that runs the game, sits in the system tray and opens a settings window when you need it.
 
-## Installation
+## Install
 
-### Step 1: Install and Configure MQTT Broker
+1. Have an MQTT broker. In Home Assistant, install the Mosquitto broker add-on and add the MQTT integration.
+2. Download `ir2mqtt-<version>-setup.exe` from the [latest release](https://github.com/jmlt/ir2mqtt/releases/latest) and run it. It needs Windows 10 or 11, 64-bit, and no administrator rights.
+3. In the First setup window enter the address and login of your broker, tick "Create the entities in Home Assistant from this app", choose Test connection, then Finish.
+4. Start iRacing. The entities appear in Home Assistant as one MQTT device named "iRacing Telemetry".
 
-1. **Install Mosquitto MQTT Broker:**
-   - Navigate to **Settings - Add-ons** in Home Assistant
-   - Click **Add-on Store**
-   - Search for **Mosquitto broker**
-   - Install and start the add-on
-   
-   [![MQTT configuration panel](https://my.home-assistant.io/badges/config_mqtt.svg)](https://my.home-assistant.io/redirect/config_mqtt/)
+The entities, names and units are the same as in version 3.5.3, so existing automations keep working. The old [integration](https://github.com/jmlt/ir2mqtt_integration) is closed and no longer needed. If you already have it, it keeps working and your automations are safe.
 
-2. **Configure MQTT credentials:**
-   - Go to **Settings - Logins**
-   - Create credentials for MQTT
-   - Use these credentials in iR2mqtt application
+The [wiki](https://github.com/jmlt/ir2mqtt/wiki) has the step-by-step guide, the settings reference and troubleshooting.
 
-3. **Set up MQTT Integration:**
-   
-   [![MQTT integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mqtt)
+![Status tab](assets/screenshots/status-light.png)
 
-**Example MQTT Configuration:**
+![MQTT settings](assets/screenshots/settings-mqtt.png)
 
-```yaml
-logins:
-  - username: user
-    password: pass
-require_certificate: false
-certfile: fullchain.pem
-keyfile: privkey.pem
-customize:
-  active: false
-  folder: mosquitto
+## Donation key
+
+Flags, start lights, incidents and pit road need a donation key. Everything else works without one.
+
+- **Donation keys from earlier versions still work.** On the first start the app imports your donation key with your 3.x settings, or you can paste it in the Donation key tab.
+- **Lost your donation key?** Open the Donation key tab and choose "I lost my donation key". Enter the email you donated with, then the 6-digit code sent to that address. The app recovers and activates the donation key. The code is valid for 15 minutes. If the email does not arrive, check your spam folder.
+- **New donation key:** donate through [PayPal](https://www.paypal.com/donate/?hosted_button_id=CYPAHB9LRC4TN) or scan the QR code below. The donation key is sent to the email address you used.
+
+<img src="assets/QR.png" alt="Donation QR code" width="180">
+
+The server stores only your email address, to link it to your donation key and your total donated. Payment details never reach it.
+
+## What the app sends
+
+| To | What | When |
+| --- | --- | --- |
+| Your MQTT broker | Telemetry and online status | While sending is on |
+| `ir2mqtt.sys1823.pt` | Your donation key, to validate it. Your email address, only if you use donation key recovery | At start-up and then in the background |
+| `api.github.com` | A request for the latest release | When "Check for updates automatically" is on |
+
+There is no usage tracking and no advertising. Logs stay on your computer until you choose to send them.
+
+## Verify the download
+
+Each release has the installer, a `.sha256` file and a `.sig` signature file. To check the installer, run this in PowerShell and compare the result with the `.sha256` file:
+
+```
+Get-FileHash .\ir2mqtt-4.0.0-setup.exe -Algorithm SHA256
 ```
 
----
+The app checks the signature itself before it runs an update, and refuses any installer that does not match.
 
-### Step 2: Download iR2mqtt Application
+## Windows SmartScreen
 
-1. Download the [latest release](https://github.com/jmlt/ir2mqtt/releases/latest) of the iR2mqtt application
-2. Configure your MQTT broker settings in the application
-3. Run iRacing and the iR2mqtt executable to start sending telemetry data
+SmartScreen may warn about the installer while it is new and few people have downloaded it. Compare the hash as described above, then choose "More info" and "Run anyway".
 
-**Configuration Example:**
-<img width="802" height="685" alt="options" src="https://github.com/user-attachments/assets/4f0ecfb3-840a-4888-ad9b-e95cb4f612d1" />
+## Settings and uninstall
 
-
-**Running iR2mqtt:**
-<img width="802" height="685" alt="dash" src="https://github.com/user-attachments/assets/428b7a77-be95-43d1-87d9-1929d931f710" />
-
----
-
-### Step 3: Install Home Assistant Integration
-
-#### Option A: Install via HACS (Recommended)
-
-1. Go to **HACS - Integrations**
-2. Click the **three-dot menu** (top right) → **Custom repositories**
-3. Add the following repository:
-   - **Repository URL:** `https://github.com/jmlt/ir2mqtt_integration/`
-   - **Category:** `Integration`
-4. Click **Add**
-5. Search for **iR2mqtt** in HACS and install it
-
-#### Option B: Manual Installation
-
-<details>
-<summary>Click to expand manual installation steps</summary>
-
-1. Download the latest release from [GitHub Releases](https://github.com/jmlt/ir2mqtt_integration/releases)
-2. Extract the downloaded files
-3. Place the `ir2mqtt` folder in your `config/custom_components/` directory
-4. Restart Home Assistant
-
-</details>
-
----
-
-### Step 4: Configure the Integration
-
-1. **Restart Home Assistant** after installing the integration
-2. Navigate to **Settings - Devices & Services**
-3. Click **Add Integration** and search for **iR2mqtt**
-   
-   [![Add Integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ir2mqtt)
-
-4. Enter the **MQTT Topic Prefix** (default: `iracing`)
-5. Click **Submit**
-
-<img width="1052" height="329" alt="HA" src="https://github.com/user-attachments/assets/a8f651ca-45e9-44ad-b35d-a3fe449af875" />
-
----
-
-## Usage
-
-Once configured, all sensors will be automatically created and available in Home Assistant!
-
-<img width="1425" height="704" alt="sensores" src="https://github.com/user-attachments/assets/aa0cac39-9185-4957-9e80-4ffda812e69a" />
-
-**Try this example automation:** [Flag-based lighting automation](https://github.com/jmlt/ir2mqtt/blob/main/Guides/yaml/automation-example.yaml)
-
-This automation changes light entities according to racing flags with proper priority handling.
-
----
-
-## Donations
-
-Support the ongoing development of iR2mqtt! Donation keys unlock additional features.
-
-**Donate via PayPal:**
-
-[https://www.paypal.com/donate/?hosted_button_id=CYPAHB9LRC4TN](https://www.paypal.com/donate/?hosted_button_id=CYPAHB9LRC4TN)
-
-**Or scan the QR code:**
-
-![Donation QR Code](https://sys1823.pt/ir2mqtt/files/QR.png)
-
-- Only your **email address** is stored to associate your donation key with the total donated amount
-- No other personal data or payment details are stored or handled by iR2mqtt
-- Donation keys are **optional** and support ongoing development
-- Keys are automatically generated and sent via email (check your SPAM folder)
-
----
-
-## Legacy Manual Configuration
-
-If you prefer manual sensor configuration, you can still create MQTT sensors manually.
-
-**Reference:** [sensors-example.yaml](https://github.com/jmlt/ir2mqtt/blob/main/Guides/yaml/sensors-example.yaml)
-
-**Note:** Manual configuration is **no longer required** with the integration installed.
-
----
-## Requirements
-
-- iR2mqtt app and integration
-- MQTT broker (HA Addon and integration)
-- iRacing
-
----
-
-## Transparency: Lite Python Version
-
-A **Lite version** of iR2mqtt is available in the `/python` folder. This version exists **solely** to demonstrate donation key validation and update checking logic transparently. It does **not** implement telemetry reading or MQTT publishing directly, these are handled by the external SDKs and libraries (`pyirsdk` and `paho-mqtt`).
-
-The `main.py` in the Lite version:
-
-- Validates donation keys entered by the user.
-- Checks for program updates via GitHub releases.
-- Does **not** handle telemetry or MQTT communication itself.
-
----
-
-## Legal Notice
-
-- **iR2mqtt** is an independent project, **not affiliated, endorsed, or sponsored by iRacing, iRacing.com, or their affiliates.**
-- This project uses the open-source libraries [`pyirsdk`](https://github.com/kutu/pyirsdk) and [`paho-mqtt`](https://github.com/eclipse/paho.mqtt.python).
-- We do **not** claim any ownership of iRacing software, telemetry data, or trademarks. All rights belong to their respective owners.
-- Donations are processed securely via **PayPal**, and only the email provided during donation is stored to associate your donation key and track donations.
-- No telemetry or other personal data is collected or shared by iR2mqtt itself.
-- Use this software at your own risk. The author(s) disclaim all liability for any damage or loss arising from its use.
-
+Settings are in `%APPDATA%\ir2mqtt`. The MQTT password and the donation key are in the Windows Credential Manager. Uninstalling leaves them in place, so a reinstall keeps your setup.
 
 ## Support
 
-Need help? Found a bug? Have a feature request?
+- Guides: [wiki](https://github.com/jmlt/ir2mqtt/wiki)
+- Application: [issues](https://github.com/jmlt/ir2mqtt/issues). Attach the log file from the About tab ("Download logs"). It contains no passwords or donation key.
+- Discussion: [Home Assistant community forum](https://community.home-assistant.io/t/ir2mqtt-bring-iracing-live-telemetry-to-home-assistant/901589)
 
-- **iR2mqtt Application:** [GitHub Issues](https://github.com/jmlt/ir2mqtt/issues)
-- **Home Assistant Integration:** [GitHub Issues](https://github.com/jmlt/ir2mqtt_integration/issues)
-- **Community Discussion:** [Home Assistant Community Forum](https://community.home-assistant.io/t/ir2mqtt-bring-iracing-live-telemetry-to-home-assistant/901589)
+## Source and licence
 
-Join the project and help improve iR2mqtt!
+The Windows application is distributed as a binary and is free to use. The terms are in [LICENSE.txt](LICENSE.txt). The old [Home Assistant integration](https://github.com/jmlt/ir2mqtt_integration) is closed and no longer updated.
 
----
+## Legal notice
 
-## Useful Links
+ir2mqtt is an independent project. It is not affiliated with, sponsored by or endorsed by iRacing.com Motorsport Simulations, LLC. iRacing and its logos are trademarks of that company and are used only to state compatibility. The app reads telemetry locally through the iRacing SDK. It does not modify the game or connect to iRacing servers.
 
-### Documentation & Examples
-- [Automation Example YAML](https://github.com/jmlt/ir2mqtt/blob/main/Guides/yaml/automation-example.yaml)
-- [Manual Sensor Configuration Example](https://github.com/jmlt/ir2mqtt/blob/main/Guides/yaml/sensors-example.yaml)
+Donations are voluntary and support ir2mqtt only. A donation key unlocks extra features of this program. Nothing from iRacing is sold or unlocked. You need your own iRacing account and you must follow the iRacing Terms of Use.
 
-### Project Repositories
-- [iR2mqtt Application](https://github.com/jmlt/ir2mqtt)
-- [iR2mqtt Home Assistant Integration](https://github.com/jmlt/ir2mqtt_integration)
+The software is provided as is, without warranty. Use it at your own risk and do not use it for safety-critical functions. The donation key and the extra features are provided on a best-effort basis.
 
-### Related Resources
-- [HACS Documentation](https://hacs.xyz/docs/use)
-- [Home Assistant MQTT Integration](https://www.home-assistant.io/integrations/mqtt/)
-- [Home Assistant Community Discussion](https://community.home-assistant.io/t/ir2mqtt-bring-iracing-live-telemetry-to-home-assistant/901589)
+Full text: [Legal notice](https://github.com/jmlt/ir2mqtt/wiki/Legal).

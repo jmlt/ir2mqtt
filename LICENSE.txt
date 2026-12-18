@@ -1,31 +1,17 @@
-MIT License
+ir2mqtt for Windows - terms of use
 
-Copyright (c) 2025 Jorge (Author of iR2mqtt)
+Copyright (c) 2025-2026 Jorge. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You may download, install and use ir2mqtt free of charge, with or without a donation key.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You may not modify, decompile or reverse engineer the program, remove or bypass the donation key check, or distribute copies of it other than the unmodified installer published in the releases of this repository.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+The software is provided as is, without warranty of any kind. The author is not liable for any damage or loss arising from its use. Do not use it for safety-critical functions.
 
----
+Donations are voluntary and unlock features of this program only. Nothing from iRacing is sold or unlocked. You need your own iRacing account and must follow the iRacing Terms of Use.
 
-Important Notices:
+ir2mqtt is an independent project. It is not affiliated with, sponsored by or endorsed by iRacing.com Motorsport Simulations, LLC. iRacing and its logos are trademarks of that company and are used only to state compatibility.
 
-- This project is not affiliated with, endorsed by, or sponsored by iRacing or iRacing.com.
-- It uses the open-source pyirsdk and paho-mqtt libraries, which are independently maintained.
-- All trademarks, service marks, and logos referenced herein belong to their respective owners.
-- Donation keys support this project’s development and unlock extra telemetry features only.
-- Use this software responsibly and at your own risk.
+The full legal notice is at https://github.com/jmlt/ir2mqtt/wiki/Legal
+
+The Home Assistant integration lives in its own repository and is licensed under the MIT licence.
