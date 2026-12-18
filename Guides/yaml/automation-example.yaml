@@ -1,259 +1,107 @@
-alias: AUTO - iRacing v2
-description: Control light enteties according to iR2mqtt flags with priority
+# ir2mqtt - flag lights with priority
+#
+# Drives one RGB light from the iRacing flags. When several flags are active
+# at once, only the most important one is shown, in the order of the rules
+# below (top = most important). Example: red and blue together show red.
+#
+# Needs a donation key in the app, because the flags are donation features.
+#
+# How to use: Settings, Automations & Scenes, Create automation, three dots,
+# Edit in YAML, paste this file, then change `light` (and the `rules` order or
+# colours if you want). If the entity IDs of your flag sensors differ, search
+# for "iracing_telemetry_ir2mqtt" in Developer tools, States.
+#
+# `blink` is the time in milliseconds the light stays on and then off. Leave
+# it out for a steady colour. Blinking only uses plain on/off calls, so it
+# works with any light.
+
+alias: ir2mqtt - flag light with priority
+description: Shows the most important active flag on one RGB light.
+mode: restart
 triggers:
-  - entity_id:
+  - trigger: state
+    entity_id:
       - binary_sensor.iracing_telemetry_ir2mqtt_red_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_black_flag
+      - binary_sensor.iracing_telemetry_ir2mqtt_disqualify_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_checkered_flag
-      - binary_sensor.iracing_telemetry_ir2mqtt_caution_waving_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_yellow_waving_flag
-      - binary_sensor.iracing_telemetry_ir2mqtt_caution_flag
+      - binary_sensor.iracing_telemetry_ir2mqtt_caution_waving_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_yellow_flag
+      - binary_sensor.iracing_telemetry_ir2mqtt_caution_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_debris_flag
-      - binary_sensor.iracing_telemetry_ir2mqtt_blue_flag
-      - binary_sensor.iracing_telemetry_ir2mqtt_white_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_repair_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_crossed_flag
+      - binary_sensor.iracing_telemetry_ir2mqtt_blue_flag
+      - binary_sensor.iracing_telemetry_ir2mqtt_white_flag
       - binary_sensor.iracing_telemetry_ir2mqtt_on_pit_road
       - binary_sensor.iracing_telemetry_ir2mqtt_green_flag
-    trigger: state
+variables:
+  # Change this to your light.
+  light: light.your_rgb_light
+  brightness: 100
+  # Most important first.
+  rules:
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_red_flag, rgb: [255, 0, 0], blink: 400 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_black_flag, rgb: [255, 0, 255], blink: 300 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_disqualify_flag, rgb: [255, 0, 255], blink: 300 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_checkered_flag, rgb: [255, 255, 255], blink: 250 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_yellow_waving_flag, rgb: [255, 200, 0], blink: 350 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_caution_waving_flag, rgb: [255, 200, 0], blink: 350 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_yellow_flag, rgb: [255, 200, 0] }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_caution_flag, rgb: [255, 200, 0] }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_debris_flag, rgb: [255, 120, 0], blink: 600 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_repair_flag, rgb: [255, 90, 0] }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_crossed_flag, rgb: [255, 120, 0] }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_blue_flag, rgb: [0, 0, 255] }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_white_flag, rgb: [255, 255, 255] }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_on_pit_road, rgb: [0, 255, 255], blink: 500 }
+    - { entity: binary_sensor.iracing_telemetry_ir2mqtt_green_flag, rgb: [0, 255, 0], blink: 500 }
+  # Position of the first active rule, or -1 when no flag is active.
+  top: >-
+    {% set ns = namespace(i=-1) %}
+    {% for r in rules %}
+      {% if ns.i < 0 and is_state(r.entity, 'on') %}{% set ns.i = loop.index0 %}{% endif %}
+    {% endfor %}
+    {{ ns.i }}
 actions:
   - choose:
+      # No flag: switch the light off.
       - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_red_flag
-            state: "on"
+          - condition: template
+            value_template: "{{ top | int < 0 }}"
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: "{{ light }}"
+      # Blinking flag: repeat while it stays the most important one.
+      - conditions:
+          - condition: template
+            value_template: "{{ rules[top | int].blink is defined }}"
         sequence:
           - repeat:
               while:
-                - condition: state
-                  entity_id: binary_sensor.iracing_telemetry_ir2mqtt_red_flag
-                  state: "on"
+                - condition: template
+                  value_template: "{{ is_state(rules[top | int].entity, 'on') }}"
               sequence:
-                - target:
-                    entity_id: light.prateleiraescritorio
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ light }}"
                   data:
-                    rgb_color:
-                      - 255
-                      - 0
-                      - 0
-                    brightness_pct: 100
-                  action: light.turn_on
+                    rgb_color: "{{ rules[top | int].rgb }}"
+                    brightness_pct: "{{ brightness }}"
                 - delay:
-                    milliseconds: 500
-                - target:
-                    entity_id: light.prateleiraescritorio
-                  action: light.turn_off
+                    milliseconds: "{{ rules[top | int].blink }}"
+                - action: light.turn_off
+                  target:
+                    entity_id: "{{ light }}"
                 - delay:
-                    milliseconds: 500
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_black_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            action: light.turn_off
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_checkered_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 255
-                - 255
-              brightness_pct: 100
-              effect: colorloop
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_caution_waving_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 255
-                - 0
-              brightness_pct: 100
-              effect: colorloop
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_yellow_waving_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 255
-                - 0
-              brightness_pct: 100
-              flash: short
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_caution_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 255
-                - 0
-              brightness_pct: 100
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_yellow_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 255
-                - 0
-              brightness_pct: 100
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_debris_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 165
-                - 0
-              brightness_pct: 100
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_blue_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 0
-                - 0
-                - 255
-              brightness_pct: 100
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_white_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 255
-                - 255
-              brightness_pct: 100
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_repair_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 140
-                - 0
-              brightness_pct: 100
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_crossed_flag
-            state: "on"
-        sequence:
-          - target:
-              entity_id: light.prateleiraescritorio
-            data:
-              rgb_color:
-                - 255
-                - 165
-                - 0
-              brightness_pct: 100
-              effect: colorloop
-            action: light.turn_on
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_on_pit_road
-            state: "on"
-        sequence:
-          - repeat:
-              while:
-                - condition: state
-                  entity_id: binary_sensor.iracing_telemetry_ir2mqtt_on_pit_road
-                  state: "on"
-              sequence:
-                - target:
-                    entity_id: light.prateleiraescritorio
-                  data:
-                    rgb_color:
-                      - 0
-                      - 255
-                      - 255
-                    brightness_pct: 100
-                  action: light.turn_on
-                - delay:
-                    milliseconds: 500
-                - target:
-                    entity_id: light.prateleiraescritorio
-                  action: light.turn_off
-                - delay:
-                    milliseconds: 500
-      - conditions:
-          - condition: state
-            entity_id: binary_sensor.iracing_telemetry_ir2mqtt_green_flag
-            state: "on"
-        sequence:
-          - repeat:
-              while:
-                - condition: state
-                  entity_id: binary_sensor.iracing_telemetry_ir2mqtt_green_flag
-                  state: "on"
-              sequence:
-                - target:
-                    entity_id: light.prateleiraescritorio
-                  data:
-                    rgb_color:
-                      - 0
-                      - 255
-                      - 0
-                    brightness_pct: 100
-                  action: light.turn_on
-                - delay:
-                    milliseconds: 500
-                - target:
-                    entity_id: light.prateleiraescritorio
-                  action: light.turn_off
-                - delay:
-                    milliseconds: 500
+                    milliseconds: "{{ rules[top | int].blink }}"
+    # Steady colour.
     default:
-      - target:
-          entity_id: light.prateleiraescritorio
-        action: light.turn_off
-mode: restart
+      - action: light.turn_on
+        target:
+          entity_id: "{{ light }}"
+        data:
+          rgb_color: "{{ rules[top | int].rgb }}"
+          brightness_pct: "{{ brightness }}"
