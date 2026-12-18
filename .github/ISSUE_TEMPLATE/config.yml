@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or discussion
+    url: https://community.home-assistant.io/t/ir2mqtt-bring-iracing-live-telemetry-to-home-assistant/901589
+    about: Ask in the Home Assistant community forum thread.
+  - name: Guides and troubleshooting
+    url: https://github.com/jmlt/ir2mqtt/wiki
+    about: Step-by-step setup, settings and common problems.
+  - name: Problem with the Home Assistant integration
+    url: https://github.com/jmlt/ir2mqtt_integration/issues
+    about: Entities, discovery or the integration setup in Home Assistant.

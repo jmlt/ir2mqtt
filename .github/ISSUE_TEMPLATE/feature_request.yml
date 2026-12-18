@@ -1,0 +1,15 @@
+name: Suggestion
+description: An idea for a new setting, entity or behaviour.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do
+      description: Describe what you are trying to achieve, not only the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work

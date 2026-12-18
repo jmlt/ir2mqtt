@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in the Windows app does not work as expected.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: ir2mqtt version
+      description: Shown in the About tab.
+      placeholder: "4.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: In the About tab choose "Download logs" and paste the relevant lines here, or attach the file. The log has no passwords or donation key. Check it before you post.
+  - type: dropdown
+    id: ha
+    attributes:
+      label: Home Assistant entities
+      options:
+        - Created by the integration
+        - Created by the app (no integration)
+        - Not using Home Assistant
